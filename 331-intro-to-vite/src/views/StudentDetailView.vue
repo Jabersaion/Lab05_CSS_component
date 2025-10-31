@@ -56,18 +56,15 @@ onMounted(() => {
   <div v-if="loading" class="text-sm text-gray-500">正在加载详情...</div>
   <div v-else class="card">
     <div v-if="error" class="text-sm text-yellow-600 mb-2">{{ error }}</div>
-    <img
-      v-if="imageSrc"
-      :src="imageSrc"
-      alt="Student image"
-      @error="handleImgError"
-      class="image"
-    />
-    <h2>{{ student.name }} {{ student.surname }}</h2>
-    <p>ID: {{ student.studentId ?? student.id }}</p>
-    <p>GPA: {{ student.gpa }}</p>
-    <p v-if="student.penAmount !== undefined">Pens: {{ student.penAmount }}</p>
-    <p v-if="student.description">{{ student.description }}</p>
+    <img v-if="imageSrc" :src="imageSrc" alt="Student image" @error="handleImgError" class="image" />
+    <template v-if="student">
+      <h2>{{ student.name }} {{ student.surname }}</h2>
+      <p>ID: {{ student.studentId ?? student.id }}</p>
+      <p>GPA: {{ student.gpa }}</p>
+      <p v-if="student.penAmount !== undefined">Pens: {{ student.penAmount }}</p>
+      <p v-if="student.description">{{ student.description }}</p>
+    </template>
+    <div v-else class="text-sm text-gray-500">暂无学生详情</div>
   </div>
 </template>
 
