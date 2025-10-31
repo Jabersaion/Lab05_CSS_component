@@ -9,7 +9,7 @@ const { message } = storeToRefs(store)
 
 <template>
   <div class="text-center font-sans text-gray-700 antialiased">
-  <SpeedInsights />
+  <SpeedInsights :endpoint="'/_vercel/speed-insights/vitals'" :sampleRate="1" />
   <header>
     <div id="flashMessage" class="animate-fade" v-if="message">
       <h4>{{ message }}</h4>
