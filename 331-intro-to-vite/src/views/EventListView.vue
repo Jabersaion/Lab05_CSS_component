@@ -1,0 +1,92 @@
+<script setup lang="ts">
+import EventCard from '@/components/EventCard.vue'
+import EventMeta from '@/components/EventMeta.vue'
+import { type Event } from '@/types'
+import { ref, computed, watchEffect } from 'vue'
+import EventService from '@/services/EventService'
+
+const events = ref<Event[] | null>(null)
+const totalEvents = ref(0)
+
+const props = defineProps<{ page: number; perPage?: number }>()
+const page = computed(() => props.page)
+const perPage = computed(() => props.perPage ?? 3)
+
+const hasNexPage = computed(() => {
+  const totalPages = Math.ceil(totalEvents.value / perPage.value)
+  return page.value < totalPages
+})
+
+watchEffect(() => {
+  EventService.getEvents(perPage.value, page.value)
+    .then((response) => {
+      events.value = response.data
+      totalEvents.value = Number(response.headers['x-total-count'] || 0)
+    })
+    .catch((error) => {
+      console.error('There was an error!', error)
+    })
+})
+</script>
+
+<template>
+  <h1>Events For Good <span v-if="events">({{ events.length }})</span></h1>
+  <div class="flex flex-col items-center">
+    <div v-for="event in (events || [])" :key="event.id">
+      <EventCard :event="event" />
+      <EventMeta :event="event" />
+    </div>
+
+    <div class="pagination">
+      <RouterLink
+        id="page-prev"
+        :to="{ name: 'event-list-view', query: { page: page - 1, perPage: perPage } }"
+        rel="prev"
+        v-if="page != 1"
+        >&#60; Prev Page</RouterLink
+      >
+
+      <RouterLink
+        id="page-next"
+        :to="{ name: 'event-list-view', query: { page: page + 1, perPage: perPage } }"
+        rel="next"
+        v-if="hasNexPage"
+        >Next Page &#62;</RouterLink
+      >
+    </div>
+
+    <div class="page-size">
+      Page size:
+      <RouterLink :to="{ name: 'event-list-view', query: { page: 1, perPage: 2 } }">2</RouterLink>
+      |
+      <RouterLink :to="{ name: 'event-list-view', query: { page: 1, perPage: 3 } }">3</RouterLink>
+      |
+      <RouterLink :to="{ name: 'event-list-view', query: { page: 1, perPage: 5 } }">5</RouterLink>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.pagination {
+  display: flex;
+  width: 290px;
+}
+.pagination a {
+  flex: 1;
+  text-decoration: none;
+  color: #2c3e50;
+}
+#page-prev {
+  text-align: left;
+}
+#page-next {
+  text-align: right;
+}
+.page-size {
+  margin-top: 12px;
+}
+.page-size a {
+  text-decoration: none;
+  color: #2c3e50;
+}
+</style>
